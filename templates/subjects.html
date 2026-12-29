@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Subjects | StudySpace{% endblock %}
+{% block eyebrow %}ORGANIZE YOUR LEARNING{% endblock %}
+{% block page_heading %}My Subjects{% endblock %}
+{% block content %}
+<div class="page-intro"><p>Keep all your learning areas organized in one place.</p></div>
+<div class="two-column">
+  <section class="panel form-panel">
+    <div class="panel-heading"><div><p class="eyebrow">NEW SUBJECT</p><h3>Add a subject</h3></div></div>
+    <form method="post" class="form-grid">
+      <label class="field full">Subject name <input name="name" maxlength="80" placeholder="e.g. Database Management" required></label>
+      <label class="field">Subject code <input name="code" maxlength="30" placeholder="e.g. CS301"></label>
+      <label class="field">Instructor <input name="instructor" maxlength="80" placeholder="Instructor name"></label>
+      <label class="field">Subject color <input type="color" name="color" value="#4f46e5"></label>
+      <div class="full"><button class="btn btn-primary" type="submit">＋ Add subject</button></div>
+    </form>
+  </section>
+  <section class="panel">
+    <div class="panel-heading"><div><p class="eyebrow">YOUR COLLECTION</p><h3>All subjects <span class="count-pill">{{ subjects|length }}</span></h3></div></div>
+    {% if subjects %}
+    <div class="subject-list">
+      {% for subject in subjects %}
+      <div class="subject-item"><span class="subject-color" style="--subject-color: {{ subject.color }}"></span><div class="compact-main"><strong>{{ subject.name }}</strong><p>{% if subject.code %}{{ subject.code }}{% endif %}{% if subject.code and subject.instructor %} · {% endif %}{{ subject.instructor or '' }}</p></div><form method="post" action="{{ url_for('delete_subject', subject_id=subject.id) }}" data-confirm="Delete this subject? Related records will remain."><button class="delete-button" aria-label="Delete {{ subject.name }}" title="Delete">×</button></form></div>
+      {% endfor %}
+    </div>
+    {% else %}<div class="empty-state"><div class="empty-icon">▤</div><strong>No subjects yet</strong><p>Add your first subject using the form.</p></div>{% endif %}
+  </section>
+</div>
+{% endblock %}

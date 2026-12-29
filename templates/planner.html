@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Study Planner | StudySpace{% endblock %}
+{% block eyebrow %}MAKE A PLAN, MAKE PROGRESS{% endblock %}
+{% block page_heading %}Study Planner{% endblock %}
+{% block content %}
+<div class="page-intro"><p>Build a realistic schedule and keep your study time focused.</p></div>
+<section class="panel form-panel">
+  <div class="panel-heading"><div><p class="eyebrow">ADD TO YOUR DAY</p><h3>Create a study session</h3></div></div>
+  <form method="post" class="form-grid">
+    <label class="field">Session title <input name="title" maxlength="120" placeholder="e.g. Revise SQL joins" required></label>
+    <label class="field">Subject <select name="subject_id"><option value="">Choose subject (optional)</option>{% for subject in subjects %}<option value="{{ subject.id }}">{{ subject.name }}</option>{% endfor %}</select></label>
+    <label class="field">Date <input type="date" name="study_date" value="{{ selected_date }}" required></label>
+    <label class="field">Start time <input type="time" name="start_time" required></label>
+    <label class="field">End time <input type="time" name="end_time" required></label>
+    <label class="field full">Notes <textarea name="notes" rows="2" maxlength="500" placeholder="What do you want to cover?"></textarea></label>
+    <div class="full"><button class="btn btn-primary" type="submit">＋ Add study session</button></div>
+  </form>
+</section>
+
+<section class="panel section-gap">
+  <div class="panel-heading"><div><p class="eyebrow">DAILY VIEW</p><h3>Schedule for the day</h3></div><form method="get" class="date-filter"><input type="date" name="selected_date" value="{{ selected_date }}"><button class="btn btn-outline" type="submit">View</button></form></div>
+  {% if sessions %}
+  <div class="session-list">
+    {% for session in sessions %}
+    <div class="session-card"><div class="session-time"><strong>{{ session.start_time }}</strong><span>{{ session.end_time }}</span></div><div class="session-content"><strong>{{ session.title }}</strong><p>{{ session.subject_name or 'No subject selected' }}</p>{% if session.notes %}<small>{{ session.notes }}</small>{% endif %}</div><span class="status {{ 'done' if session.status == 'Completed' else 'pending' }}">{{ session.status }}</span><div class="row-actions">{% if session.status != 'Completed' %}<form method="post" action="{{ url_for('complete_session', session_id=session.id) }}"><button class="icon-button" title="Mark completed">✓</button></form>{% endif %}<form method="post" action="{{ url_for('delete_session', session_id=session.id) }}" data-confirm="Delete this study session?"><button class="delete-button" title="Delete">×</button></form></div></div>
+    {% endfor %}
+  </div>
+  {% else %}<div class="empty-small"><p>No sessions for {{ selected_date }}. Add one above to plan your day.</p></div>{% endif %}
+</section>
+
+<section class="panel section-gap">
+  <div class="panel-heading"><div><p class="eyebrow">RECENT ACTIVITY</p><h3>All study sessions</h3></div></div>
+  {% if all_sessions %}
+  <div class="table-wrap"><table><thead><tr><th>Session</th><th>Subject</th><th>Date</th><th>Time</th><th>Status</th></tr></thead><tbody>{% for s in all_sessions %}<tr><td class="table-strong">{{ s.title }}</td><td>{{ s.subject_name or '—' }}</td><td>{{ s.study_date }}</td><td>{{ s.start_time }}–{{ s.end_time }}</td><td><span class="status {{ 'done' if s.status == 'Completed' else 'pending' }}">{{ s.status }}</span></td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<div class="empty-small"><p>Your study history will appear here.</p></div>{% endif %}
+</section>
+{% endblock %}

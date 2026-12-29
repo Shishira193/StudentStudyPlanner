@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Exam Timetable | StudySpace{% endblock %}
+{% block eyebrow %}PREPARE WITH CONFIDENCE{% endblock %}
+{% block page_heading %}Exam Timetable{% endblock %}
+{% block content %}
+<div class="page-intro"><p>Keep exam dates, times and locations easy to find.</p></div>
+<section class="panel form-panel">
+  <div class="panel-heading"><div><p class="eyebrow">ADD EXAM</p><h3>Schedule an examination</h3></div></div>
+  <form method="post" class="form-grid">
+    <label class="field">Exam name <input name="title" maxlength="120" placeholder="e.g. Semester examination" required></label>
+    <label class="field">Subject <select name="subject_id"><option value="">Choose subject (optional)</option>{% for subject in subjects %}<option value="{{ subject.id }}">{{ subject.name }}</option>{% endfor %}</select></label>
+    <label class="field">Exam date <input type="date" name="exam_date" required></label>
+    <label class="field">Exam time <input type="time" name="exam_time"></label>
+    <label class="field full">Location / room <input name="location" maxlength="120" placeholder="e.g. Block A, Room 12"></label>
+    <div class="full"><button class="btn btn-primary" type="submit">＋ Add exam</button></div>
+  </form>
+</section>
+<section class="panel section-gap">
+  <div class="panel-heading"><div><p class="eyebrow">IMPORTANT DATES</p><h3>Examination schedule <span class="count-pill">{{ exams|length }}</span></h3></div></div>
+  {% if exams %}
+  <div class="exam-list">
+    {% for exam in exams %}
+    <div class="exam-row"><div class="date-tile"><strong>{{ exam.exam_date[8:10] }}</strong><span>{{ exam.exam_date[5:7] }}</span></div><div class="compact-main"><strong>{{ exam.title }}</strong><p>{{ exam.subject_name or 'General' }}{% if exam.exam_time %} · {{ exam.exam_time }}{% endif %}</p>{% if exam.location %}<small class="muted-text">{{ exam.location }}</small>{% endif %}</div><form method="post" action="{{ url_for('delete_exam', exam_id=exam.id) }}" data-confirm="Delete this exam?"><button class="delete-button" title="Delete exam">×</button></form></div>
+    {% endfor %}
+  </div>
+  {% else %}<div class="empty-state"><div class="empty-icon">▣</div><strong>No exams scheduled</strong><p>Add your examination dates to see them here.</p></div>{% endif %}
+</section>
+{% endblock %}

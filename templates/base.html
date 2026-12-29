@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Organize subjects, study sessions, assignments and exams.">
+  <title>{% block title %}Student Study Planner{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script defer src="{{ url_for('static', filename='js/script.js') }}"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="{{ url_for('dashboard') }}">
+        <span class="brand-mark">S</span>
+        <span>Study<span class="brand-light">Space</span></span>
+      </a>
+      <p class="nav-label">WORKSPACE</p>
+      <nav class="nav-links">
+        <a class="{{ 'active' if request.endpoint == 'dashboard' else '' }}" href="{{ url_for('dashboard') }}"><span>▦</span> Dashboard</a>
+        <a class="{{ 'active' if request.endpoint == 'subjects' else '' }}" href="{{ url_for('subjects') }}"><span>▤</span> Subjects</a>
+        <a class="{{ 'active' if request.endpoint == 'planner' else '' }}" href="{{ url_for('planner') }}"><span>◷</span> Study Planner</a>
+        <a class="{{ 'active' if request.endpoint == 'assignments' else '' }}" href="{{ url_for('assignments') }}"><span>☑</span> Assignments</a>
+        <a class="{{ 'active' if request.endpoint == 'exams' else '' }}" href="{{ url_for('exams') }}"><span>▣</span> Exam Timetable</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="tip-card">
+          <div class="tip-icon">✦</div>
+          <strong>Small steps, big progress.</strong>
+          <p>Plan your day and stay consistent.</p>
+        </div>
+        <span class="sidebar-version">Student Study Planner · v1.0</span>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">☰</button>
+        <div>
+          <p class="eyebrow">{% block eyebrow %}YOUR PERSONAL LEARNING SPACE{% endblock %}</p>
+          <h1>{% block page_heading %}Dashboard{% endblock %}</h1>
+        </div>
+        <div class="today-chip">{{ today_display if today_display is defined else "Stay focused" }}</div>
+      </header>
+
+      <section class="page-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="flash-stack">
+              {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}<button type="button" class="flash-close" aria-label="Dismiss">×</button></div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+      </section>
+      <footer class="footer">Made for better learning <span>•</span> Student Study Planner</footer>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Assignments | StudySpace{% endblock %}
+{% block eyebrow %}KEEP YOUR TASKS MOVING{% endblock %}
+{% block page_heading %}Assignments{% endblock %}
+{% block content %}
+<div class="page-intro"><p>Capture homework and coursework before deadlines sneak up on you.</p></div>
+<section class="panel form-panel">
+  <div class="panel-heading"><div><p class="eyebrow">NEW TASK</p><h3>Add an assignment</h3></div></div>
+  <form method="post" class="form-grid">
+    <label class="field">Assignment title <input name="title" maxlength="120" placeholder="e.g. Prepare DBMS notes" required></label>
+    <label class="field">Subject <select name="subject_id"><option value="">Choose subject (optional)</option>{% for subject in subjects %}<option value="{{ subject.id }}">{{ subject.name }}</option>{% endfor %}</select></label>
+    <label class="field">Due date <input type="date" name="due_date"></label>
+    <label class="field">Priority <select name="priority"><option>Low</option><option selected>Medium</option><option>High</option></select></label>
+    <label class="field full">Description <textarea name="description" rows="2" maxlength="1000" placeholder="Add instructions or notes"></textarea></label>
+    <div class="full"><button class="btn btn-primary" type="submit">＋ Add assignment</button></div>
+  </form>
+</section>
+<section class="panel section-gap">
+  <div class="panel-heading"><div><p class="eyebrow">YOUR WORKLOAD</p><h3>All assignments <span class="count-pill">{{ assignments|length }}</span></h3></div><input class="search-input" type="search" placeholder="Search assignments…" data-table-search="#assignmentTable"></div>
+  {% if assignments %}
+  <div class="table-wrap"><table id="assignmentTable"><thead><tr><th>Assignment</th><th>Subject</th><th>Due date</th><th>Priority</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+  {% for item in assignments %}
+  <tr><td><span class="table-strong">{{ item.title }}</span>{% if item.description %}<small class="table-sub">{{ item.description }}</small>{% endif %}</td><td>{{ item.subject_name or '—' }}</td><td>{{ item.due_date or 'Not set' }}</td><td><span class="priority {{ item.priority|lower }}">{{ item.priority }}</span></td><td><span class="status {{ 'done' if item.status == 'Completed' else 'pending' }}">{{ item.status }}</span></td><td><div class="row-actions">{% if item.status != 'Completed' %}<form method="post" action="{{ url_for('complete_assignment', assignment_id=item.id) }}"><button class="icon-button" title="Mark completed">✓</button></form>{% endif %}<form method="post" action="{{ url_for('delete_assignment', assignment_id=item.id) }}" data-confirm="Delete this assignment?"><button class="delete-button" title="Delete">×</button></form></div></td></tr>
+  {% endfor %}
+  </tbody></table></div>
+  {% else %}<div class="empty-state"><div class="empty-icon">☑</div><strong>No assignments added</strong><p>Your assignments will appear here.</p></div>{% endif %}
+</section>
+{% endblock %}
